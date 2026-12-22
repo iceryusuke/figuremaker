@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FigureMaker</title>
+<link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo"><span class="hdr-dot"></span>FigureMaker</div>
+  <button class="hdr-btn ghost icon" id="undoBtn" type="button" data-i18n-attrs="title:header.undo;aria-label:header.undo">←</button>
+  <button class="hdr-btn ghost icon" id="redoBtn" type="button" data-i18n-attrs="title:header.redo;aria-label:header.redo">→</button>
+  <button class="hdr-btn subtle" id="resetBtn" type="button" data-i18n="header.reset"></button>
+  <button class="hdr-btn subtle hdr-sync" id="syncBtn" type="button" aria-pressed="false" data-i18n-attrs="title:header.syncHint"><span aria-hidden="true">⇄ </span><span data-i18n="header.sync"></span></button>
+  <span class="hdr-sep" aria-hidden="true"></span>
+  <button class="hdr-btn hdr-copy" id="copyBtn" type="button" disabled><span aria-hidden="true">⧉ </span><span class="out-btn-copy-label" data-i18n="export.copyClipboard"></span></button>
+  <button class="hdr-btn hdr-export" id="exportBtn" type="button" disabled><span aria-hidden="true">↓ </span><span id="exportBtnLabel" data-i18n="header.exportPng"></span></button>
+</div>
+
+<div class="app">
+
+  <div class="sidebar">
+    <div class="sb-scroll">
+      <div class="sb-sec sb-sec-primary">
+        <div class="sb-lbl"><span class="sb-step">1</span><span data-i18n="sidebar.section.structure"></span></div>
+        <div class="sb-sub" data-i18n="structure.imageCount"></div>
+        <div class="cnt-row" id="cntRow"></div>
+        <div class="sb-sub" style="margin-top:12px;" data-i18n="structure.layout"></div>
+        <div class="lay-grid" id="layGrid"></div>
+      </div>
+
+      <div class="sb-sec">
+        <div class="sb-lbl"><span class="sb-step">2</span><span data-i18n="sidebar.section.images"></span></div>
+        <button class="action-btn action-btn-primary" id="addBtn" data-i18n="images.add"></button>
+        <div id="pnotice"></div>
+        <div class="sb-sub" style="margin-top:12px;" data-i18n="images.panelList"></div>
+        <div class="plist" id="plist"></div>
+        <div class="plist-hint" id="plistHint" data-i18n="images.reorderHint"></div>
+        <button class="action-btn action-btn-secondary" id="resetOrderBtn" type="button" data-i18n="images.resetOrder" data-i18n-attrs="title:images.resetOrderHint"></button>
+      </div>
+
+      <div class="sb-sec sb-sec-primary">
+        <div class="sb-lbl"><span class="sb-step">3</span><span data-i18n="sidebar.section.annotations"></span></div>
+        <div class="annotation-composer" id="annotationComposer">
+        <div class="field annotation-type-field" style="margin-bottom:7px;">
+          <div class="fl" data-i18n="annotations.type"></div>
+          <div class="choice-grid" id="annotationTypePicker" role="radiogroup" data-i18n-attrs="aria-label:annotations.type">
+            <button type="button" class="choice-chip active" data-value="arrow" role="radio" aria-checked="true" data-i18n-attrs="title:annotations.typeArrow;aria-label:annotations.typeArrow">
+              <span class="choice-chip-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 12H19M19 12L13.5 7M19 12L13.5 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="choice-chip-text" data-i18n="annotations.typeArrow"></span>
+            </button>
+            <button type="button" class="choice-chip" data-value="arrowhead" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.typeArrowhead;aria-label:annotations.typeArrowhead">
+              <span class="choice-chip-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 6.5L16.5 12L8 17.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="choice-chip-text" data-i18n="annotations.typeArrowhead"></span>
+            </button>
+            <button type="button" class="choice-chip" data-value="mask" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.typeMask;aria-label:annotations.typeMask">
+              <span class="choice-chip-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5.5" y="9" width="13" height="6" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="choice-chip-text" data-i18n="annotations.typeMask"></span>
+            </button>
+            <button type="button" class="choice-chip" data-value="outline" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.typeOutline;aria-label:annotations.typeOutline">
+              <span class="choice-chip-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </span>
+              <span class="choice-chip-text" data-i18n="annotations.typeOutline"></span>
+            </button>
+            <button type="button" class="choice-chip" data-value="asterisk" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.typeAsterisk;aria-label:annotations.typeAsterisk">
+              <span class="choice-chip-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 5.5V18.5M6.4 8.75L17.6 15.25M17.6 8.75L6.4 15.25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="choice-chip-text" data-i18n="annotations.typeAsterisk"></span>
+            </button>
+          </div>
+          <select id="annotationType" class="visually-hidden">
+            <option value="arrow" selected data-i18n="annotations.typeArrow"></option>
+            <option value="arrowhead" data-i18n="annotations.typeArrowhead"></option>
+            <option value="mask" data-i18n="annotations.typeMask"></option>
+            <option value="outline" data-i18n="annotations.typeOutline"></option>
+            <option value="asterisk" data-i18n="annotations.typeAsterisk"></option>
+          </select>
+        </div>
+        <div class="field annotation-outline-field" id="outlineShapeField" style="margin-bottom:7px;">
+          <div class="fl" data-i18n="annotations.shape"></div>
+          <div class="shape-grid" id="outlineShapePicker" role="radiogroup" data-i18n-attrs="aria-label:annotations.shape">
+            <button type="button" class="shape-chip active" data-value="ellipse" role="radio" aria-checked="true" data-i18n-attrs="title:annotations.shapeEllipse;aria-label:annotations.shapeEllipse">
+              <span class="shape-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="12" cy="12" rx="7" ry="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </span>
+              <span class="shape-text" data-i18n="annotations.shapeEllipse"></span>
+            </button>
+            <button type="button" class="shape-chip" data-value="rect" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.shapeRect;aria-label:annotations.shapeRect">
+              <span class="shape-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="6.5" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </span>
+              <span class="shape-text" data-i18n="annotations.shapeRect"></span>
+            </button>
+          </div>
+          <select id="outlineShape" class="visually-hidden">
+            <option value="ellipse" selected data-i18n="annotations.shapeEllipse"></option>
+            <option value="rect" data-i18n="annotations.shapeRect"></option>
+          </select>
+        </div>
+        <div class="field annotation-line-style-field" id="outlineLineStyleField" style="margin-bottom:7px;">
+          <div class="fl" data-i18n="annotations.lineStyle"></div>
+          <div class="line-style-grid" id="outlineLineStylePicker" role="radiogroup" data-i18n-attrs="aria-label:annotations.lineStyle">
+            <button type="button" class="line-style-chip active" data-value="solid" role="radio" aria-checked="true" data-i18n-attrs="title:annotations.lineStyleSolid;aria-label:annotations.lineStyleSolid">
+              <span class="line-style-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 14" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="5" y1="7" x2="59" y2="7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="line-style-text" data-i18n="annotations.lineStyleSolid"></span>
+            </button>
+            <button type="button" class="line-style-chip" data-value="dashed" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.lineStyleDashed;aria-label:annotations.lineStyleDashed">
+              <span class="line-style-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 14" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="5" y1="7" x2="59" y2="7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6"/>
+                </svg>
+              </span>
+              <span class="line-style-text" data-i18n="annotations.lineStyleDashed"></span>
+            </button>
+          </div>
+          <select id="outlineLineStyle" class="visually-hidden">
+            <option value="solid" selected data-i18n="annotations.lineStyleSolid"></option>
+            <option value="dashed" data-i18n="annotations.lineStyleDashed"></option>
+          </select>
+        </div>
+        <div class="field annotation-color-field" style="margin-bottom:7px;">
+          <div class="fl" data-i18n="annotations.color"></div>
+          <div class="color-grid" id="arrowColorPicker" role="radiogroup" data-i18n-attrs="aria-label:annotations.color">
+            <button type="button" class="color-chip" data-value="black" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.colorBlack;aria-label:annotations.colorBlack">
+              <span class="color-chip-swatch color-chip-swatch-black" aria-hidden="true"></span>
+              <span class="color-chip-text" data-i18n="annotations.colorBlack"></span>
+            </button>
+            <button type="button" class="color-chip active" data-value="white" role="radio" aria-checked="true" data-i18n-attrs="title:annotations.colorWhite;aria-label:annotations.colorWhite">
+              <span class="color-chip-swatch color-chip-swatch-white" aria-hidden="true"></span>
+              <span class="color-chip-text" data-i18n="annotations.colorWhite"></span>
+            </button>
+            <button type="button" class="color-chip" data-value="yellow" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.colorYellow;aria-label:annotations.colorYellow">
+              <span class="color-chip-swatch color-chip-swatch-yellow" aria-hidden="true"></span>
+              <span class="color-chip-text" data-i18n="annotations.colorYellow"></span>
+            </button>
+            <button type="button" class="color-chip" data-value="red" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.colorRed;aria-label:annotations.colorRed">
+              <span class="color-chip-swatch color-chip-swatch-red" aria-hidden="true"></span>
+              <span class="color-chip-text" data-i18n="annotations.colorRed"></span>
+            </button>
+          </div>
+          <select id="arrowColor" class="visually-hidden">
+            <option value="black" data-i18n="annotations.colorBlack"></option>
+            <option value="white" selected data-i18n="annotations.colorWhite"></option>
+            <option value="yellow" data-i18n="annotations.colorYellow"></option>
+            <option value="red" data-i18n="annotations.colorRed"></option>
+          </select>
+        </div>
+        <div class="field annotation-dash-field" id="outlineDashPatternField" style="margin-bottom:0;">
+          <div class="fl" data-i18n="annotations.dashPattern"></div>
+          <input type="hidden" id="outlineDashPattern" value="classic">
+          <div class="dash-picker" id="outlineDashPicker">
+            <button type="button" class="dash-picker-btn" id="outlineDashPatternBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dash-picker-label" id="outlineDashPatternLabel" data-i18n="annotations.dashPatternClassic"></span>
+              <span class="dash-preview" id="outlineDashPatternPreview" aria-hidden="true"></span>
+            </button>
+            <div class="dash-picker-menu" id="outlineDashPatternMenu" role="listbox" data-i18n-attrs="aria-label:annotations.dashPatternAria">
+              <button type="button" class="dash-option active" data-value="classic"><span class="dash-option-preview"></span></button>
+              <button type="button" class="dash-option" data-value="long"><span class="dash-option-preview"></span></button>
+              <button type="button" class="dash-option" data-value="dense"><span class="dash-option-preview"></span></button>
+              <button type="button" class="dash-option" data-value="dot"><span class="dash-option-preview"></span></button>
+              <button type="button" class="dash-option" data-value="dashdot"><span class="dash-option-preview"></span></button>
+            </div>
+          </div>
+        </div>
+        <div class="annotation-primary-actions" id="annotationPrimaryActions">
+          <button class="action-btn action-btn-primary" id="addArrowBtn" data-i18n="annotations.add"></button>
+        </div>
+        <div class="annotation-hint" id="annotationHint" style="display:none;"></div>
+        </div>
+      </div>
+
+      <details class="sb-sec sb-sec-support">
+        <summary class="sb-lbl"><span class="sb-step">4</span><span data-i18n="sidebar.section.display"></span></summary>
+        <div class="field display-gap-field">
+          <div class="fl" data-i18n="display.panelGapPx"></div>
+          <div class="range-row">
+            <input type="range" id="gapPx" min="0" max="60" step="1" value="6">
+            <div class="range-input-wrap">
+              <input type="number" id="gapPxInput" min="0" max="60" step="1" value="6" data-i18n-attrs="aria-label:display.panelGapPx">
+              <span class="range-unit">px</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="fl" data-i18n="display.backgroundColor"></div>
+          <div class="display-choice-grid display-background-grid" id="bgColorPicker" role="radiogroup" data-i18n-attrs="aria-label:display.backgroundColor">
+            <button type="button" class="display-choice-chip active" data-value="#000000" role="radio" aria-checked="true" data-i18n-attrs="title:display.backgroundBlack;aria-label:display.backgroundBlack">
+              <span class="display-background-preview display-background-preview-black" aria-hidden="true"></span>
+              <span class="display-choice-label" data-i18n="display.backgroundBlackShort"></span>
+            </button>
+            <button type="button" class="display-choice-chip" data-value="#ffffff" role="radio" aria-checked="false" data-i18n-attrs="title:display.backgroundWhite;aria-label:display.backgroundWhite">
+              <span class="display-background-preview display-background-preview-white" aria-hidden="true"></span>
+              <span class="display-choice-label" data-i18n="display.backgroundWhiteShort"></span>
+            </button>
+          </div>
+          <select id="bgColor" class="visually-hidden">
+            <option value="#000000" selected data-i18n="display.backgroundBlack"></option>
+            <option value="#ffffff" data-i18n="display.backgroundWhite"></option>
+          </select>
+        </div>
+        <div class="display-detail-block" id="lblOpts">
+          <div class="sb-sub display-subhead-row display-detail-toggle-row">
+            <span data-i18n="display.panelLabel"></span>
+            <label class="toggle"><input type="checkbox" id="showLabel"><span class="sldr"></span></label>
+          </div>
+          <div class="display-label-controls" id="lblDetailOpts">
+            <div class="field" id="lblSingleField" style="display:none;"><div class="fl" data-i18n="display.singleLabel"></div>
+              <select id="lblSingle"></select>
+            </div>
+            <div class="field"><div class="fl" data-i18n="display.font"></div>
+              <div class="display-choice-grid display-font-grid" id="lblFontPicker" role="radiogroup" data-i18n-attrs="aria-label:display.font">
+                <button type="button" class="display-choice-chip display-font-chip active" data-value="'Helvetica Neue','Arial',sans-serif" role="radio" aria-checked="true" data-i18n-attrs="title:display.fontHelvetica;aria-label:display.fontHelvetica">
+                  <span class="display-choice-preview display-font-preview" style="font-family:'Helvetica Neue','Arial',sans-serif;">A</span>
+                  <span class="display-choice-label" data-i18n="display.fontHelveticaShort"></span>
+                </button>
+                <button type="button" class="display-choice-chip display-font-chip" data-value="'Times New Roman','Times',serif" role="radio" aria-checked="false" data-i18n-attrs="title:display.fontTimes;aria-label:display.fontTimes">
+                  <span class="display-choice-preview display-font-preview" style="font-family:'Times New Roman','Times',serif;">A</span>
+                  <span class="display-choice-label" data-i18n="display.fontTimesShort"></span>
+                </button>
+              </div>
+              <select id="lblFont" class="visually-hidden">
+                <option value="'Helvetica Neue','Arial',sans-serif" selected data-i18n="display.fontHelvetica"></option>
+                <option value="'Times New Roman','Times',serif" data-i18n="display.fontTimes"></option>
+              </select>
+            </div>
+            <div class="field"><div class="fl" data-i18n="display.color"></div>
+              <div class="display-choice-grid display-color-grid" id="lblColorPicker" role="radiogroup" data-i18n-attrs="aria-label:display.color">
+                <button type="button" class="color-chip" data-value="black" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.colorBlack;aria-label:annotations.colorBlack">
+                  <span class="color-chip-swatch color-chip-swatch-black" aria-hidden="true"></span>
+                  <span class="display-choice-label" data-i18n="annotations.colorBlack"></span>
+                </button>
+                <button type="button" class="color-chip active" data-value="white" role="radio" aria-checked="true" data-i18n-attrs="title:annotations.colorWhite;aria-label:annotations.colorWhite">
+                  <span class="color-chip-swatch color-chip-swatch-white" aria-hidden="true"></span>
+                  <span class="display-choice-label" data-i18n="annotations.colorWhite"></span>
+                </button>
+                <button type="button" class="color-chip" data-value="yellow" role="radio" aria-checked="false" data-i18n-attrs="title:annotations.colorYellow;aria-label:annotations.colorYellow">
+                  <span class="color-chip-swatch color-chip-swatch-yellow" aria-hidden="true"></span>
+                  <span class="display-choice-label" data-i18n="annotations.colorYellow"></span>
+                </button>
+              </div>
+              <select id="lblColor" class="visually-hidden"><option value="black" data-i18n="annotations.colorBlack"></option><option value="white" selected data-i18n="annotations.colorWhite"></option><option value="yellow" data-i18n="annotations.colorYellow"></option></select>
+              <div class="display-label-hint" data-i18n="display.colorHint"></div>
+            </div>
+            <div class="field"><div class="fl" data-i18n="display.size"></div>
+              <div class="display-choice-grid display-size-grid" id="lblSizePicker" role="radiogroup" data-i18n-attrs="aria-label:display.size">
+                <button type="button" class="display-choice-chip" data-value="0.06" role="radio" aria-checked="false" data-i18n-attrs="title:display.sizeSmall;aria-label:display.sizeSmall">
+                  <span class="display-choice-preview display-size-preview display-size-preview-small">A</span>
+                  <span class="display-choice-label" data-i18n="display.sizeSmall"></span>
+                </button>
+                <button type="button" class="display-choice-chip active" data-value="0.08" role="radio" aria-checked="true" data-i18n-attrs="title:display.sizeMedium;aria-label:display.sizeMedium">
+                  <span class="display-choice-preview display-size-preview display-size-preview-medium">A</span>
+                  <span class="display-choice-label" data-i18n="display.sizeMedium"></span>
+                </button>
+                <button type="button" class="display-choice-chip" data-value="0.11" role="radio" aria-checked="false" data-i18n-attrs="title:display.sizeLarge;aria-label:display.sizeLarge">
+                  <span class="display-choice-preview display-size-preview display-size-preview-large">A</span>
+                  <span class="display-choice-label" data-i18n="display.sizeLarge"></span>
+                </button>
+              </div>
+              <select id="lblSize" class="visually-hidden"><option value="0.06" data-i18n="display.sizeSmall"></option><option value="0.08" selected data-i18n="display.sizeMedium"></option><option value="0.11" data-i18n="display.sizeLarge"></option></select>
+            </div>
+            <div class="field display-position-field"><div class="fl" data-i18n="display.position"></div>
+              <div class="display-choice-grid display-position-grid" id="lblPosPicker" role="radiogroup" data-i18n-attrs="aria-label:display.position">
+                <button type="button" class="display-choice-chip active" data-value="tl" role="radio" aria-checked="true" data-i18n-attrs="title:display.positionTl;aria-label:display.positionTl">
+                  <span class="display-corner-preview display-corner-preview-tl" aria-hidden="true"><span class="display-corner-glyph">A</span></span>
+                  <span class="display-choice-label" data-i18n="display.positionTlShort"></span>
+                </button>
+                <button type="button" class="display-choice-chip" data-value="tr" role="radio" aria-checked="false" data-i18n-attrs="title:display.positionTr;aria-label:display.positionTr">
+                  <span class="display-corner-preview display-corner-preview-tr" aria-hidden="true"><span class="display-corner-glyph">A</span></span>
+                  <span class="display-choice-label" data-i18n="display.positionTrShort"></span>
+                </button>
+                <button type="button" class="display-choice-chip" data-value="bl" role="radio" aria-checked="false" data-i18n-attrs="title:display.positionBl;aria-label:display.positionBl">
+                  <span class="display-corner-preview display-corner-preview-bl" aria-hidden="true"><span class="display-corner-glyph">A</span></span>
+                  <span class="display-choice-label" data-i18n="display.positionBlShort"></span>
+                </button>
+                <button type="button" class="display-choice-chip" data-value="br" role="radio" aria-checked="false" data-i18n-attrs="title:display.positionBr;aria-label:display.positionBr">
+                  <span class="display-corner-preview display-corner-preview-br" aria-hidden="true"><span class="display-corner-glyph">A</span></span>
+                  <span class="display-choice-label" data-i18n="display.positionBrShort"></span>
+                </button>
+              </div>
+              <select id="lblPos" class="visually-hidden"><option value="tl" selected data-i18n="display.positionTl"></option><option value="tr" data-i18n="display.positionTr"></option><option value="bl" data-i18n="display.positionBl"></option><option value="br" data-i18n="display.positionBr"></option></select>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sb-sec sb-sec-export">
+        <summary class="sb-lbl"><span class="sb-step">5</span><span data-i18n="sidebar.section.export"></span></summary>
+        <div class="field">
+          <div class="fl" data-i18n="export.format"></div>
+          <div class="display-choice-grid dpi-grid" id="fmtPicker" role="radiogroup" data-i18n-attrs="aria-label:export.format">
+            <button type="button" class="display-choice-chip active" data-value="png" role="radio" aria-checked="true" data-i18n-attrs="title:export.formatPng;aria-label:export.formatPng">
+              <span class="display-choice-preview dpi-num">PNG</span>
+              <span class="display-choice-label" data-i18n="export.formatPngShort"></span>
+            </button>
+            <button type="button" class="display-choice-chip" data-value="jpeg" role="radio" aria-checked="false" data-i18n-attrs="title:export.formatJpeg;aria-label:export.formatJpeg">
+              <span class="display-choice-preview dpi-num">JPEG</span>
+              <span class="display-choice-label" data-i18n="export.formatJpegShort"></span>
+            </button>
+          </div>
+          <select id="fmtSel" class="visually-hidden">
+            <option value="png" selected data-i18n="export.formatPng"></option>
+            <option value="jpeg" data-i18n="export.formatJpeg"></option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="fl" data-i18n="export.dpi"></div>
+          <div class="display-choice-grid dpi-grid" id="dpiPicker" role="radiogroup" data-i18n-attrs="aria-label:export.dpi">
+            <button type="button" class="display-choice-chip active" data-value="300" role="radio" aria-checked="true" data-i18n-attrs="title:export.dpiStandard;aria-label:export.dpiStandard">
+              <span class="display-choice-preview dpi-num">300</span>
+              <span class="display-choice-label" data-i18n="export.dpiStandardShort"></span>
+            </button>
+            <button type="button" class="display-choice-chip" data-value="600" role="radio" aria-checked="false" data-i18n-attrs="title:export.dpiHigh;aria-label:export.dpiHigh">
+              <span class="display-choice-preview dpi-num">600</span>
+              <span class="display-choice-label" data-i18n="export.dpiHighShort"></span>
+            </button>
+            <button type="button" class="display-choice-chip" data-value="1200" role="radio" aria-checked="false" data-i18n-attrs="title:export.dpiLineArt;aria-label:export.dpiLineArt">
+              <span class="display-choice-preview dpi-num">1200</span>
+              <span class="display-choice-label" data-i18n="export.dpiLineArtShort"></span>
+            </button>
+          </div>
+          <select id="dpiSel" class="visually-hidden">
+            <option value="300" selected data-i18n="export.dpiStandard"></option>
+            <option value="600" data-i18n="export.dpiHigh"></option>
+            <option value="1200" data-i18n="export.dpiLineArt"></option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="fl" data-i18n="export.widthCalc"></div>
+          <div class="i2">
+            <div class="range-input-wrap"><input type="number" id="mmW" value="85" min="20" max="300"><span class="range-unit">mm</span></div>
+            <div class="range-input-wrap"><input type="number" id="pxW" value="1004" min="400" max="8000"><span class="range-unit">px</span></div>
+          </div>
+        </div>
+      </details>
+
+      <div class="sb-lang" role="group" aria-label="Language">
+        <button class="sb-lang-btn" id="langEnBtn" type="button">EN</button>
+        <button class="sb-lang-btn" id="langJaBtn" type="button">JA</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stb">
+      <div class="stb-info">
+        <div class="stb-title-row" id="stbTitleRow">
+          <span class="stb-kicker" id="stbKicker">—</span>
+          <span class="stb-title" id="stbTitle"></span>
+        </div>
+        <div class="stb-meta" id="stbMeta"></div>
+      </div>
+      <div class="stage-zoom" id="stageZoomWrap">
+        <button class="stage-zoom-btn" id="stageZoomReset" type="button" data-i18n-attrs="title:stage.zoomReset;aria-label:stage.zoomReset">↺</button>
+        <span class="stage-zoom-label" data-i18n="stage.zoomLabel"></span>
+        <span class="stage-zoom-val" id="stageZoomVal">100%</span>
+        <input class="stage-zoom-slider" type="range" id="stageZoom" min="25" max="1200" step="5" value="100" data-i18n-attrs="aria-label:stage.zoomAria">
+      </div>
+    </div>
+    <div class="canvas-area" id="canvasArea" data-i18n-attrs="data-drop-label:stage.dropOverlay">
+      <div class="empty-st" id="emptySt">
+        <div class="empty-txt" data-i18n-html="stage.empty"></div>
+        <button class="empty-add" id="emptyAddBtn" type="button" data-i18n="images.add"></button>
+      </div>
+      <div id="figWrap" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/tiff,.jpg,.jpeg,.png,.tif,.tiff">
+
+<script src="src/core/figure_layout.js"></script>
+<script src="src/core/panel_transform.js"></script>
+<script src="src/features/annotation/annotations.js"></script>
+<script src="src/core/annotation_state.js"></script>
+<script src="src/features/export/png_export.js"></script>
+<script src="src/core/history_manager.js"></script>
+<script src="src/runtime_bridge.js"></script>
+<script src="src/features/i18n/i18n_dictionaries.js"></script>
+<script src="src/features/i18n/i18n.js"></script>
+<script src="src/features/import/tiff_decoder.js"></script>
+<script src="src/features/import/panel_io.js"></script>
+<script src="src/ui/panel_rendering.js"></script>
+<script src="src/app/snapshot.js"></script>
+<script src="src/core/selection_state.js"></script>
+<script src="src/core/panel_order.js"></script>
+<script src="src/app/debug.js"></script>
+<script src="src/ui/interactions.js"></script>
+<script src="src/ui/arrow_overlay.js"></script>
+<script src="src/ui/panel_reorder.js"></script>
+<script src="src/ui/renderer.js"></script>
+<script src="src/features/annotation/annotation_controls.js"></script>
+<script src="src/features/import/app_file_loader.js"></script>
+<script src="src/features/export/app_output.js"></script>
+<script src="src/app/events.js"></script>
+<script src="src/app/dom.js"></script>
+<script src="src/app/constants.js"></script>
+<script src="src/app/view_helpers.js"></script>
+<script src="src/app/state.js"></script>
+<script src="src/app/history.js"></script>
+<script src="src/app/selection_helpers.js"></script>
+<script src="src/app/output_helpers.js"></script>
+<script src="src/app/file_helpers.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

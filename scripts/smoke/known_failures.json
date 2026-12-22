@@ -1,0 +1,7 @@
+{
+  "_comment": [
+    "Known failures. run_all.mjs does not count the checks listed here as regressions;",
+    "it exits with code 1 only when a check that is not listed fails.",
+    "Remove an entry once it is fixed. When adding one, state why the failure is acceptable."
+  ]
+}

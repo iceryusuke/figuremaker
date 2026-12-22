@@ -1,0 +1,1087 @@
+:root {
+  --bg:#d8e8f5;--surface:#f4f9ff;--s2:#e2eff9;--surface-soft:#eaf4fb;--border:#bdd3e9;--border2:#87b2d2;
+  --ink:#0c1f36;--mid:#2d5a7a;--dim:#5a8aaa;--accent:#1a5fd4;--ah:#1249aa;
+  --accent-soft:#daeeff;--panel:#ebf3fb;--shadow:0 18px 44px rgba(10,25,50,0.10);--shadow-soft:0 8px 22px rgba(10,25,50,0.07);
+  --red:#dc2626;--green:#0d9488;
+  --mono:'SFMono-Regular','Menlo','Monaco','Consolas','Liberation Mono',monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI','Yu Gothic','Meiryo',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--sans);
+  background:
+    radial-gradient(circle at top left,rgba(255,255,255,0.72),transparent 28%),
+    linear-gradient(180deg,#e4eff9 0%,var(--bg) 52%,#cce0f2 100%);
+  color:var(--ink);display:flex;flex-direction:column;font-size:13px;
+}
+
+/* HEADER */
+.hdr{
+  height:56px;
+  background:rgba(8,18,42,0.92);
+  backdrop-filter:blur(14px);
+  display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0;z-index:200;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+/* The logo takes all spare space on its right, pushing Undo through export to the right end of the header */
+.hdr-logo{font-family:var(--mono);font-size:.92rem;font-weight:700;color:#fff;letter-spacing:.08em;display:flex;align-items:center;gap:10px;margin-right:auto;}
+.hdr-dot{width:8px;height:8px;background:linear-gradient(135deg,#60b8ff,var(--accent));border-radius:50%;box-shadow:0 0 0 4px rgba(96,184,255,0.16);}
+.hdr-btn{padding:7px 14px;border-radius:999px;font-family:var(--mono);font-size:.63rem;font-weight:600;letter-spacing:.05em;border:none;cursor:pointer;transition:all .15s;}
+.hdr-btn.primary{background:var(--accent);color:#fff;}
+.hdr-btn.primary:hover:not(:disabled){background:var(--ah);transform:translateY(-1px);}
+.hdr-btn.primary:disabled{opacity:.35;cursor:not-allowed;}
+.hdr-btn.ghost{background:rgba(255,255,255,0.05);color:#ffffffb0;border:1px solid rgba(255,255,255,0.12);}
+.hdr-btn.ghost:hover{color:#fff;border-color:rgba(255,255,255,0.28);background:rgba(255,255,255,0.1);}
+.hdr-btn.subtle{
+  background:transparent;color:#ffffff82;border:1px solid rgba(255,255,255,0.08);
+}
+.hdr-btn.subtle:hover{
+  color:#fff;background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.18);
+}
+.hdr-btn.icon{padding:6px 0;width:34px;font-size:.8rem;line-height:1;}
+/* Sync is a mode that stays in effect while on, so fill the button while pressed to make it obvious */
+.hdr-sync[aria-pressed="true"],.hdr-sync[aria-pressed="true"]:hover{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+}
+/* Export actions are grouped at the right end of the header. Colours match the ones they had in the sidebar
+   (copy = blue / export = green) so users need not relearn which is which */
+.hdr-sep{width:1px;height:22px;background:rgba(255,255,255,0.14);margin:0 2px;flex-shrink:0;}
+.hdr-copy{background:linear-gradient(135deg,#3b6fd4,#2f5cbf);color:#fff;}
+.hdr-copy:hover:not(:disabled){background:linear-gradient(135deg,#2f5cbf,#274ea6);}
+.hdr-export{background:linear-gradient(135deg,#0d9488,#059669);color:#fff;}
+.hdr-export:hover:not(:disabled){background:linear-gradient(135deg,#0b7b70,#047857);}
+.hdr-copy,.hdr-export{flex-shrink:0;}
+.hdr-btn:disabled{opacity:.32;cursor:not-allowed;}
+.hdr-btn.ghost:disabled:hover{color:#ffffffb0;border-color:rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);}
+
+/* SHELL */
+.app{display:flex;flex:1;overflow:hidden;gap:16px;padding:16px;}
+
+/* SIDEBAR */
+.sidebar{
+  width:256px;flex-shrink:0;background:linear-gradient(180deg,rgba(248,252,255,0.97),rgba(240,248,255,0.97));
+  border:1px solid rgba(189,211,233,0.92);display:flex;flex-direction:column;overflow:hidden;
+  border-radius:24px;box-shadow:var(--shadow);
+}
+.sb-scroll{flex:1;overflow-y:auto;overflow-x:hidden;}
+.sb-scroll::-webkit-scrollbar{width:3px;}
+.sb-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.sb-sec{
+  margin:12px 12px 0;
+  border:1px solid rgba(189,211,233,0.9);
+  background:rgba(247,252,255,0.97);
+  border-radius:18px;
+  padding:16px 15px;
+  box-shadow:var(--shadow-soft);
+}
+.sb-sec-primary{
+  background:
+    radial-gradient(circle at top right,rgba(26,95,212,0.06),transparent 32%),
+    rgba(247,252,255,0.99);
+}
+.sb-sec-support{
+  background:rgba(244,251,255,0.92);
+  box-shadow:none;
+}
+/* The two export buttons moved to the header (so they are always within reach).
+   This card used to float above the scroll area with sticky positioning, but it then covered
+   the lower part of the panel list, and that row's drag / reset / remove / Gray-Color controls
+   stopped working entirely (visible but not clickable).
+   Only DPI and print width remain here, so it flows as an ordinary section. */
+.sb-sec-export{
+  background:
+    radial-gradient(circle at top right,rgba(13,148,136,0.10),transparent 34%),
+    linear-gradient(180deg,rgba(244,252,250,0.99),rgba(237,249,246,0.99));
+  border-color:rgba(13,148,136,0.22);
+  box-shadow:0 -10px 22px rgba(20,40,70,0.07),0 12px 26px rgba(13,148,136,0.09),var(--shadow-soft);
+}
+.sb-sec:last-child{margin-bottom:12px;}
+.sb-lbl{font-family:var(--mono);font-size:.55rem;font-weight:700;color:var(--mid);letter-spacing:.12em;text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:8px;}
+.sb-lbl::before{content:'';width:4px;height:18px;background:linear-gradient(180deg,#60b0ff,var(--accent));border-radius:999px;box-shadow:0 0 0 4px rgba(26,95,212,0.09);}
+.sb-step{
+  min-width:18px;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--accent);
+}
+/* "Display" and "Export" are not needed while making the first figure, so they are folded in details (Chrome 12+).
+   .sb-lbl is flex, so the default marker is not shown. A custom one sits at the right; folded, only the heading */
+summary.sb-lbl{cursor:pointer;list-style:none;margin-bottom:0;user-select:none;-webkit-user-select:none;}
+summary.sb-lbl::-webkit-details-marker{display:none;}
+summary.sb-lbl::after{content:'▾';margin-left:auto;font-size:.8rem;line-height:1;color:var(--mid);transition:transform .15s;}
+details:not([open])>summary.sb-lbl::after{transform:rotate(-90deg);}
+details[open]>summary.sb-lbl{margin-bottom:11px;}
+summary.sb-lbl:hover{color:var(--accent);}
+/* Language switch at the bottom of the sidebar. The first visit is auto-detected, so it is pressed only once */
+.sb-lang{display:flex;justify-content:center;gap:4px;padding:6px 12px 14px;}
+.sb-lang-btn{
+  min-width:36px;padding:4px 10px;border:1px solid transparent;border-radius:999px;
+  background:transparent;color:var(--dim);font-family:var(--mono);font-size:.55rem;font-weight:700;
+  letter-spacing:.08em;cursor:pointer;transition:background .12s,color .12s;
+}
+.sb-lang-btn:hover{color:var(--accent);background:rgba(26,95,212,0.07);}
+.sb-lang-btn.active{color:var(--accent);border-color:rgba(26,95,212,0.35);background:rgba(26,95,212,0.08);}
+.sb-sub{
+  font-family:var(--mono);font-size:.53rem;font-weight:700;letter-spacing:.08em;color:var(--mid);
+  margin-bottom:8px;
+}
+.sb-note{
+  font-family:var(--mono);font-size:.49rem;line-height:1.75;color:rgba(45,90,122,0.72);
+  margin-bottom:10px;
+  display:flex;flex-direction:column;gap:1px;
+}
+.sb-sec-support .sb-note,
+.sb-sec-export .sb-note{
+  color:rgba(45,90,122,0.52);
+}
+.sb-note-line{white-space:nowrap;}
+.sb-scroll > .sb-sec:nth-of-type(1) .sb-note{color:rgba(45,90,122,0.68);}
+.sb-scroll > .sb-sec:nth-of-type(2) .sb-note{color:rgba(45,90,122,0.62);}
+.sb-scroll > .sb-sec:nth-of-type(3) .sb-note{color:rgba(45,90,122,0.56);}
+.sb-scroll > .sb-sec:nth-of-type(4) .sb-note{color:rgba(45,90,122,0.50);}
+.sb-scroll > .sb-sec:nth-of-type(5) .sb-note{color:rgba(45,90,122,0.46);}
+
+/* count */
+/* Image count is 1-9. One row would give thin pills, so use 3 columns x 3 rows like the layout chips below */
+.cnt-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.cnt-btn{flex:1;padding:10px 0;background:linear-gradient(180deg,#eff6fd,#e2eef9);border:1.5px solid var(--border);border-radius:12px;font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--mid);cursor:pointer;transition:all .12s;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85);}
+.cnt-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+.cnt-btn.active{background:linear-gradient(180deg,#4e88ff,var(--accent));border-color:var(--accent);color:#fff;box-shadow:0 10px 20px rgba(26,95,212,0.22);}
+
+/* layout */
+.lay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.lay-btn{background:linear-gradient(180deg,#eff6fd,#e4eef9);border:1.5px solid var(--border);border-radius:14px;padding:10px 6px;cursor:pointer;transition:all .12s;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.8);}
+.lay-btn:hover{border-color:var(--accent);transform:translateY(-1px);}
+.lay-btn.active{border-color:var(--accent);background:linear-gradient(180deg,#f0f6ff,#e4eeff);box-shadow:0 0 0 1px rgba(26,95,212,0.14),0 12px 24px rgba(26,95,212,0.10);}
+.lay-name{font-family:var(--mono);font-size:.5rem;color:var(--dim);}
+
+/* field */
+.field{margin-bottom:9px;}
+.field:last-child{margin-bottom:0;}
+.fl{font-family:var(--mono);font-size:.56rem;color:var(--mid);margin-bottom:5px;}
+.annotation-composer{display:block;}
+.annotation-composer.composer-locked .field{display:none!important;}
+.annotation-composer.composer-locked .annotation-primary-actions{margin-top:0;}
+.annotation-composer.outline-flow{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:
+    "type type"
+    "color color"
+    "shape line"
+    "dash dash"
+    "stroke stroke"
+    "action action";
+  gap:8px 10px;
+  align-items:end;
+}
+/* Arrows only add a line style: type -> colour -> line style -> dash pattern. Line chips use 4 columns like colours */
+.annotation-composer.arrow-flow{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:
+    "type"
+    "color"
+    "line"
+    "dash"
+    "action";
+  gap:8px 10px;
+}
+.annotation-composer.arrow-flow .line-style-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+.annotation-type-field{grid-area:type;}
+.annotation-outline-field{grid-area:shape;}
+.annotation-line-style-field{grid-area:line;}
+.annotation-color-field{grid-area:color;}
+.annotation-primary-actions{grid-area:action;}
+.annotation-dash-field{grid-area:dash;}
+.annotation-stroke-field{grid-area:stroke;}
+.annotation-primary-actions .action-btn{margin-top:0;}
+.annotation-composer.outline-flow .annotation-primary-actions .action-btn{
+  min-height:52px;
+}
+.annotation-secondary-actions{margin-top:8px;}
+.annotation-hint{
+  margin-top:8px;padding:7px 9px;border-radius:9px;
+  background:rgba(26,95,212,0.06);border:1px solid rgba(26,95,212,0.14);
+  font-family:var(--mono);font-size:.49rem;line-height:1.6;color:rgba(45,90,122,0.85);
+  white-space:pre-line;
+}
+.visually-hidden{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+select,input[type=number]{width:100%;background:linear-gradient(180deg,#f2f7fd,#e8f2fb);border:1.5px solid var(--border);color:var(--ink);padding:8px 10px;border-radius:10px;font-family:var(--mono);font-size:.66rem;outline:none;transition:border-color .12s,box-shadow .12s,transform .12s;-webkit-appearance:none;appearance:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.82);}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);}
+.i2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.choice-grid{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+}
+.choice-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-height:0;padding:10px 11px;border-radius:14px;border:1.5px solid rgba(189,211,233,0.95);
+  aspect-ratio:1 / 1;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.9),transparent 46%),
+    linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  color:var(--mid);cursor:pointer;transition:border-color .14s,transform .14s,box-shadow .14s,background .14s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
+}
+.choice-chip:hover{
+  border-color:rgba(26,95,212,0.42);transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(10,25,50,0.08),inset 0 1px 0 rgba(255,255,255,0.92);
+}
+.choice-chip.active{
+  border-color:rgba(26,95,212,0.7);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.95),transparent 42%),
+    linear-gradient(180deg,#f6f9ff,#e8efff);
+  color:var(--accent);
+  box-shadow:0 10px 22px rgba(26,95,212,0.12),0 0 0 1px rgba(26,95,212,0.14),inset 0 1px 0 rgba(255,255,255,0.94);
+}
+.choice-chip:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);
+}
+.choice-chip-mark{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;background:rgba(45,90,122,0.08);font-size:.88rem;line-height:1;
+}
+.choice-chip-mark svg{display:block;width:16px;height:16px;}
+.choice-chip.active .choice-chip-mark{background:rgba(26,95,212,0.12);}
+.choice-chip-text{display:none;}
+.shape-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.shape-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-height:0;padding:10px 11px;border-radius:14px;border:1.5px solid rgba(189,211,233,0.95);
+  aspect-ratio:1 / 1;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.9),transparent 46%),
+    linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  color:var(--mid);cursor:pointer;transition:border-color .14s,transform .14s,box-shadow .14s,background .14s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
+}
+.shape-chip:hover{
+  border-color:rgba(26,95,212,0.42);transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(10,25,50,0.08),inset 0 1px 0 rgba(255,255,255,0.92);
+}
+.shape-chip.active{
+  border-color:rgba(26,95,212,0.7);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.95),transparent 42%),
+    linear-gradient(180deg,#f6f9ff,#e8efff);
+  color:var(--accent);
+  box-shadow:0 10px 22px rgba(26,95,212,0.12),0 0 0 1px rgba(26,95,212,0.14),inset 0 1px 0 rgba(255,255,255,0.94);
+}
+.shape-chip:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);
+}
+.shape-icon{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:currentColor;
+}
+.shape-icon svg{display:block;width:20px;height:20px;}
+.shape-text{display:none;}
+.line-style-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.line-style-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-height:0;padding:10px 11px;border-radius:14px;border:1.5px solid rgba(189,211,233,0.95);
+  aspect-ratio:1 / 1;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.9),transparent 46%),
+    linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  color:var(--mid);cursor:pointer;transition:border-color .14s,transform .14s,box-shadow .14s,background .14s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
+}
+.line-style-chip:hover{
+  border-color:rgba(26,95,212,0.42);transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(10,25,50,0.08),inset 0 1px 0 rgba(255,255,255,0.92);
+}
+.line-style-chip.active{
+  border-color:rgba(26,95,212,0.7);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.95),transparent 42%),
+    linear-gradient(180deg,#f6f9ff,#e8efff);
+  color:var(--accent);
+  box-shadow:0 10px 22px rgba(26,95,212,0.12),0 0 0 1px rgba(26,95,212,0.14),inset 0 1px 0 rgba(255,255,255,0.94);
+}
+.line-style-chip:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);
+}
+.line-style-icon{
+  width:100%;height:16px;display:flex;align-items:center;justify-content:center;color:currentColor;
+}
+.line-style-icon svg{display:block;width:100%;height:100%;}
+.line-style-text{display:none;}
+.color-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+}
+.color-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-height:0;padding:8px 8px;border-radius:14px;border:1.5px solid rgba(189,211,233,0.95);
+  aspect-ratio:1 / 1;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.9),transparent 46%),
+    linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  color:var(--mid);cursor:pointer;transition:border-color .14s,transform .14s,box-shadow .14s,background .14s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
+}
+.color-chip:hover{
+  border-color:rgba(26,95,212,0.42);transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(10,25,50,0.08),inset 0 1px 0 rgba(255,255,255,0.92);
+}
+.color-chip.active{
+  border-color:rgba(26,95,212,0.7);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.95),transparent 42%),
+    linear-gradient(180deg,#f6f9ff,#e8efff);
+  color:var(--accent);
+  box-shadow:0 10px 22px rgba(26,95,212,0.12),0 0 0 1px rgba(26,95,212,0.14),inset 0 1px 0 rgba(255,255,255,0.94);
+}
+.color-chip:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);
+}
+.color-chip-swatch{
+  width:22px;height:22px;border-radius:999px;border:1.5px solid rgba(10,25,50,0.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36),0 2px 4px rgba(10,25,50,0.12);
+}
+.color-chip-swatch-white{background:#fff;}
+.color-chip-swatch-black{background:#000;border-color:rgba(255,255,255,0.22);}
+.color-chip-swatch-yellow{background:#fbbf24;}
+.color-chip-swatch-red{background:#ff4d4f;}
+.color-chip-text{display:none;}
+.display-subhead-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:14px;
+}
+#lblOpts{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+#lblOpts > .field{margin-bottom:0;}
+.display-detail-block{
+  margin-top:12px;
+  padding:13px 12px;
+  border-radius:16px;
+  border:1px solid rgba(189,211,233,0.82);
+  background:linear-gradient(180deg,rgba(242,248,253,0.92),rgba(235,244,252,0.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.78);
+}
+.display-detail-toggle-row{
+  margin-bottom:4px;
+  padding-bottom:2px;
+}
+.display-detail-block .fl{
+  color:rgba(45,90,122,0.84);
+}
+.display-detail-block .display-choice-chip,
+.display-detail-block .color-chip{
+  border-color:rgba(189,211,233,0.9);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.84),transparent 46%),
+    linear-gradient(180deg,#eef5fc,#e4eef8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.82);
+}
+.display-detail-block .display-choice-chip:hover,
+.display-detail-block .color-chip:hover{
+  box-shadow:0 6px 14px rgba(10,25,50,0.06),inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.display-detail-block .display-choice-chip.active,
+.display-detail-block .color-chip.active{
+  border-color:rgba(26,95,212,0.7);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.93),transparent 42%),
+    linear-gradient(180deg,#f4f7ff,#e8eeff);
+  box-shadow:0 8px 18px rgba(26,95,212,0.10),0 0 0 1px rgba(26,95,212,0.12),inset 0 1px 0 rgba(255,255,255,0.92);
+}
+.display-choice-grid{display:grid;gap:8px;}
+.display-type-grid,.display-size-grid,.dpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+/* Two font choices. Three columns would leave a gap on the right, so use two */
+.display-font-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.dpi-grid .display-choice-chip{aspect-ratio:auto;padding:9px 4px;gap:3px;}
+.dpi-num{font-size:.78rem;}
+.dpi-grid .display-choice-label{font-size:.46rem;color:var(--dim);}
+.dpi-grid .display-choice-chip.active .display-choice-label{color:var(--accent);}
+.display-background-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.display-color-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+.display-position-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.display-choice-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-height:0;padding:10px 8px;border-radius:14px;border:1.5px solid rgba(189,211,233,0.95);
+  aspect-ratio:1 / 1;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.9),transparent 46%),
+    linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  color:var(--mid);cursor:pointer;transition:border-color .14s,transform .14s,box-shadow .14s,background .14s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
+}
+.display-choice-chip:hover{
+  border-color:rgba(26,95,212,0.42);transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(10,25,50,0.08),inset 0 1px 0 rgba(255,255,255,0.92);
+}
+.display-choice-chip.active{
+  border-color:rgba(26,95,212,0.7);
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.95),transparent 42%),
+    linear-gradient(180deg,#f6f9ff,#e8efff);
+  color:var(--accent);
+  box-shadow:0 10px 22px rgba(26,95,212,0.12),0 0 0 1px rgba(26,95,212,0.14),inset 0 1px 0 rgba(255,255,255,0.94);
+}
+.display-choice-chip:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);
+}
+.display-choice-preview{
+  display:flex;align-items:center;justify-content:center;
+  min-height:24px;font-family:var(--mono);font-size:.8rem;font-weight:700;letter-spacing:.04em;color:currentColor;
+}
+.display-choice-preview-text{font-size:.72rem;}
+.display-type-grid .display-choice-chip{min-height:0;}
+.display-type-grid .display-choice-label{display:none;}
+.display-color-grid .display-choice-label{display:none;}
+.display-size-grid .display-choice-label{display:none;}
+.display-background-grid .display-choice-label{display:none;}
+.display-choice-label{
+  font-family:var(--mono);font-size:.5rem;font-weight:700;letter-spacing:.04em;color:currentColor;text-align:center;line-height:1.35;
+}
+.display-font-chip{padding-inline:6px;}
+.display-font-preview{font-size:1rem;letter-spacing:0;}
+.display-size-preview-small{font-size:.9rem;}
+.display-size-preview-medium{font-size:1.05rem;}
+.display-size-preview-large{font-size:1.25rem;}
+.display-corner-preview{
+  width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(45,90,122,0.18);
+  background:rgba(45,90,122,0.06);position:relative;
+}
+.display-corner-glyph{
+  position:absolute;font-family:var(--mono);font-size:.56rem;font-weight:700;line-height:1;color:currentColor;
+}
+.display-corner-preview-tl .display-corner-glyph{top:4px;left:4px;}
+.display-corner-preview-tr .display-corner-glyph{top:4px;right:4px;}
+.display-corner-preview-bl .display-corner-glyph{bottom:4px;left:4px;}
+.display-corner-preview-br .display-corner-glyph{bottom:4px;right:4px;}
+.display-background-preview{
+  width:30px;height:22px;border-radius:8px;border:1.5px solid rgba(45,90,122,0.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.display-background-preview-black{background:#000;}
+.display-background-preview-white{background:#fff;}
+.display-background-preview-dark{background:#1a1a1a;}
+.display-color-grid .color-chip{min-height:0;}
+.display-position-grid{gap:6px;}
+.display-position-grid .display-choice-chip{
+  min-height:0;
+  aspect-ratio:1 / 1;
+  padding:10px 6px;
+  gap:0;
+}
+.display-position-field{padding-bottom:10px;}
+.display-position-grid .display-choice-label{
+  display:none;
+}
+.display-position-grid .display-corner-preview{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+}
+.display-position-grid .display-corner-glyph{
+  font-size:.72rem;
+}
+.display-position-grid .display-corner-preview-tl .display-corner-glyph{top:5px;left:6px;}
+.display-position-grid .display-corner-preview-tr .display-corner-glyph{top:5px;right:6px;}
+.display-position-grid .display-corner-preview-bl .display-corner-glyph{bottom:5px;left:6px;}
+.display-position-grid .display-corner-preview-br .display-corner-glyph{bottom:5px;right:6px;}
+.display-position-grid .display-choice-chip.active .display-corner-preview{
+  border-color:rgba(26,95,212,0.24);
+  background:rgba(26,95,212,0.08);
+}
+.display-gap-field{padding-top:2px;margin-bottom:14px;}
+.display-background-grid .display-choice-chip{
+  min-height:0;
+  aspect-ratio:1 / 1;
+  padding:10px 6px;
+}
+.display-background-grid .display-choice-label{display:none;}
+.display-background-preview{
+  width:40px;
+  height:40px;
+  border-radius:999px;
+  border:1.5px solid rgba(45,90,122,0.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.display-corner-preview{width:24px;height:24px;}
+.range-row{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px;align-items:center;}
+.range-input-wrap{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;
+  padding:0 6px 0 8px;height:32px;
+  background:linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  border:1.5px solid var(--border);border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.82);
+}
+.range-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,95,212,0.12);}
+.range-input-wrap input[type=number]{
+  background:transparent;border:none;box-shadow:none;padding:0;height:auto;border-radius:0;
+  font-size:.62rem;text-align:right;min-width:0;
+}
+.range-input-wrap input[type=number]::-webkit-outer-spin-button,
+.range-input-wrap input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.range-input-wrap input[type=number]{appearance:textfield;}
+.range-input-wrap input[type=number]:focus{box-shadow:none;}
+.range-unit{font-family:var(--mono);font-size:.56rem;color:var(--dim);line-height:1;}
+.dash-picker{position:relative;}
+.dash-picker-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(180deg,#f2f7fd,#e8f2fb);border:1.5px solid var(--border);color:var(--ink);
+  padding:8px 10px;border-radius:10px;font-family:var(--mono);font-size:.67rem;
+  cursor:pointer;transition:border-color .12s;
+}
+.dash-picker-btn:hover,.dash-picker.open .dash-picker-btn{border-color:var(--accent);}
+.dash-picker-btn:disabled{opacity:.5;cursor:not-allowed;}
+.dash-picker-label{white-space:nowrap;}
+.dash-preview,.dash-option-preview{
+  width:70px;height:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.dash-preview svg,.dash-option-preview svg{display:block;width:100%;height:100%;}
+.dash-picker-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;display:none;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:6px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.12);padding:4px;
+}
+.dash-picker.open .dash-picker-menu{display:block;}
+.dash-option{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:transparent;border:none;border-radius:4px;padding:6px 7px;
+  font-family:var(--mono);font-size:.62rem;color:var(--ink);cursor:pointer;text-align:left;
+}
+.dash-option:hover,.dash-option.active{background:rgba(26,95,212,0.08);}
+
+/* toggle */
+.tog-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;background:var(--surface-soft);border:1px solid rgba(189,211,233,0.9);border-radius:12px;}
+.tog-lbl{font-family:var(--mono);font-size:.58rem;color:var(--mid);}
+.toggle{position:relative;width:34px;height:18px;}
+.toggle input{opacity:0;width:0;height:0;}
+.sldr{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:background .18s;}
+.sldr::before{content:'';position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .18s;box-shadow:0 1px 3px #0003;}
+.toggle input:checked+.sldr{background:var(--accent);}
+.toggle input:checked+.sldr::before{transform:translateX(16px);}
+
+/* panel list */
+.plist{display:flex;flex-direction:column;gap:6px;}
+.pitem{position:relative;display:flex;align-items:center;gap:6px;padding:8px 7px 8px 10px;background:linear-gradient(180deg,#f4f9fd,#e8f2fb);border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .12s;box-shadow:inset 0 1px 0 rgba(255,255,255,0.82);}
+.pitem:hover{border-color:var(--border2);transform:translateY(-1px);}
+.pitem.active{border-color:var(--accent);background:linear-gradient(180deg,#eef5ff,#e3eeff);box-shadow:0 0 0 1px rgba(26,95,212,0.14);}
+.pitem.empty{border-style:dashed;cursor:pointer;opacity:.6;}
+
+/* Reorder: drag a row to move it (beginPanelDrag in src/ui/panel_reorder.js) */
+/* Rows can be grabbed, so use the same grab cursor as preview images. Empty rows move as slots too */
+.pitem,.pitem.empty{cursor:grab;}
+/* Row grip (renderer.js puts .pgrip at the start of the row). A dot column (2 x 3) shows "grab here to move",
+   since it was not obvious where a row could be grabbed. Positioned absolutely within the row's left padding
+   (10px) so it takes no width from the info column. Drawn as CSS dots, not a character, so its shape does not
+   vary with device fonts. Same pale blue-grey as reset / remove. Not a pseudo-element: it would clash with
+   the insert line (.drop-before::before) */
+.pgrip{
+  position:absolute;left:3px;top:50%;width:5px;height:10.5px;transform:translateY(-50%);
+  background:radial-gradient(circle,rgba(45,90,122,0.5) 0.9px,transparent 1.3px) 0 0/2.5px 3.5px;
+  pointer-events:none;
+}
+.pitem:hover .pgrip,.plist-dragging .pitem-dragging .pgrip{
+  background-image:radial-gradient(circle,rgba(45,90,122,0.8) 0.9px,transparent 1.3px);
+}
+/* Selecting row text while dragging spoils the feeling of holding it */
+.pitem{user-select:none;-webkit-user-select:none;}
+.plist-dragging .pitem{cursor:grabbing;}
+/* Fade the grabbed row so it is distinct from the drop indicators */
+.plist-dragging .pitem-dragging{opacity:.45;}
+/* No hover lift during a drag: it moves together with the drop line and is hard to read */
+.plist-dragging .pitem:hover{transform:none;}
+/* The circle at the start of the row already shows marking. Changing the frame too would collide in meaning
+   with the selected (.active) and drop target (.drop-swap) frames, so the row is left unchanged */
+
+/* Drop indicators: drop on a boundary = insert (line) / on the middle = swap (frame). Positioned from .pitem */
+/* Colour matches the carried panel's number (applyMarkColor in panel_reorder.js sets --drag-mark).
+   With several panels there is no single colour, so it stays the default blue */
+.pitem.drop-before::before,.pitem.drop-after::after{
+  content:'';position:absolute;left:0;right:0;height:3px;border-radius:2px;
+  background:var(--drag-mark,var(--accent));box-shadow:0 0 0 2px var(--drag-mark-faint,rgba(26,95,212,0.18));
+}
+.pitem.drop-before::before{top:-5px;}
+.pitem.drop-after::after{bottom:-5px;}
+.pitem.drop-swap{
+  border-color:var(--drag-mark,var(--accent));box-shadow:0 0 0 3px var(--drag-mark-soft,rgba(26,95,212,0.34));
+  background:linear-gradient(180deg,var(--drag-mark-faint,rgba(26,95,212,0.16)),var(--drag-mark-faint,rgba(26,95,212,0.16))),linear-gradient(180deg,#f7fbff,#eef5ff);
+}
+
+/* Circle at the start of the row: both the panel number and the reorder selection mark.
+   Both "point at that panel", so separate ones would be two marks with the same meaning.
+   The colour (`--slot`, the panel number colour) is injected per row.
+   Default is white with a coloured number; marked is filled with a white number, so on / off reads as inversion.
+   There are at most 9 panels, so the number is always one digit and fits in the 18px circle */
+.pmark{
+  width:18px;height:18px;flex-shrink:0;padding:0;
+  border:1.5px solid var(--slot,var(--border2));border-radius:50%;
+  background:#fff;color:var(--slot,var(--mid));
+  font-family:var(--mono);font-size:.5rem;font-weight:700;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .12s,color .12s,box-shadow .12s;
+}
+.pmark:hover{box-shadow:0 0 0 3px var(--slot-soft,rgba(26,95,212,0.18));}
+.pmark.on{background:var(--slot,var(--accent));color:#fff;}
+/* Number for an empty slot. Not clickable; only the circle's appearance matches */
+.pmark-static{cursor:default;opacity:.75;}
+.pmark-static:hover{box-shadow:none;}
+.plist-hint,.display-label-hint{font-family:var(--mono);font-size:.47rem;color:var(--dim);line-height:1.6;margin-top:7px;}
+.display-label-hint{margin-top:4px;}
+
+/* Drag tag that carries what is held along with the cursor (buildDragGhost in src/ui/panel_reorder.js) */
+.pdrag-ghost{
+  position:fixed;top:0;left:0;z-index:9999;pointer-events:none;
+  display:flex;align-items:center;gap:7px;
+  padding:6px 8px;border-radius:10px;
+  background:rgba(12,31,54,0.94);box-shadow:0 10px 26px rgba(10,25,50,0.38);
+  border:1px solid rgba(255,255,255,0.22);
+}
+.pdrag-stack{display:flex;align-items:center;gap:4px;}
+.pdrag-thumb{
+  position:relative;
+  width:30px;height:30px;flex-shrink:0;border-radius:4px;border:2px solid var(--accent);
+  background-size:cover;background-position:center;background-color:#0c1f36;
+}
+/* The border colour alone is unreadable unless you remember the numbering, so put the number on it */
+.pdrag-num{
+  position:absolute;left:-4px;top:-5px;
+  min-width:13px;height:13px;padding:0 3px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.5rem;font-weight:700;line-height:1;
+  color:#fff;border:1px solid rgba(255,255,255,0.85);
+}
+.pdrag-thumb.empty{background:repeating-linear-gradient(45deg,#24405e,#24405e 4px,#1a3049 4px,#1a3049 8px);}
+.pdrag-count{
+  font-family:var(--mono);font-size:.62rem;font-weight:700;color:#fff;
+  background:var(--accent);border-radius:9px;padding:2px 7px;margin-left:1px;
+}
+.pdrag-pair{display:flex;align-items:center;gap:7px;}
+.pdrag-pair:empty{display:none;}
+.pdrag-swapmark{font-size:.95rem;line-height:1;color:#fff;font-weight:700;}
+/* Thumbnail. With the number moved into the row-start circle, the image grew from 26px to 32px
+   (width came from row padding 9->8px and element gap 8->6px) */
+.pthumb{width:32px;height:32px;object-fit:cover;border-radius:3px;flex-shrink:0;border:1px solid var(--border);}
+.pthumb-e{width:32px;height:32px;flex-shrink:0;background:var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--dim);}
+.pinfo{flex:1;min-width:0;}
+.pname{font-family:var(--mono);font-size:.57rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pdims{font-family:var(--mono);font-size:.47rem;color:rgba(45,90,122,0.62);margin-top:5px;padding-left:1px;}
+.pmode-row{display:flex;align-items:center;gap:5px;margin-top:6px;min-width:0;}
+/* Shrink rather than overflow when it does not fit (without min-width:0 the content's
+   minimum width pushes it outside the row) */
+.pmode-toggle{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(189,211,233,0.4);border:1px solid var(--border);min-width:0;max-width:100%;overflow:hidden;}
+.pmode-opt{
+  border:none;background:transparent;cursor:pointer;
+  font-family:var(--mono);font-size:.52rem;font-weight:700;letter-spacing:.02em;color:var(--dim);
+  padding:3px 8px;border-radius:7px;transition:background .12s,color .12s,box-shadow .12s;
+}
+.pmode-opt:hover:not(.active){color:var(--mid);}
+.pmode-opt.active{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(10,25,50,0.12);}
+/* Action column at the right end of the row: only reset and remove, stacked, clearly separate from the info */
+.pactions{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;}
+.pdel{background:none;border:none;cursor:pointer;color:rgba(45,90,122,0.54);font-size:.63rem;padding:2px 3px;border-radius:999px;transition:all .12s;flex-shrink:0;}
+.pdel:hover{color:var(--red);background:#dc262610;}
+.prst{background:none;border:none;cursor:pointer;color:rgba(45,90,122,0.54);font-size:.74rem;padding:2px 3px;border-radius:999px;transition:all .12s;flex-shrink:0;}
+.prst:hover{color:var(--accent);background:rgba(26,95,212,0.09);}
+.prst,.pdel{width:19px;height:19px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+/* Dimensions, reset and remove appear only on hover or selection (faded with width kept, so nothing shifts) */
+.pitem .pdims,.pitem .pactions{opacity:0;transition:opacity .12s;}
+.pitem .pactions{pointer-events:none;}
+.pitem:hover .pdims,.pitem.active .pdims,.pitem:hover .pactions,.pitem.active .pactions{opacity:1;}
+/* Panels upscaled on export show their dimensions line even when not hovered */
+.pitem.lowdpi .pdims{opacity:1;}
+.pdpi:not(:empty){display:block;margin-top:2px;color:#b45309;font-weight:700;white-space:nowrap;}
+.pitem:hover .pactions,.pitem.active .pactions{pointer-events:auto;}
+.pmini{font-family:var(--mono);font-size:.48rem;color:var(--dim);margin-top:2px;}
+.action-btn{
+  width:100%;
+  padding:10px 12px;
+  border-radius:14px;
+  font-family:var(--mono);
+  font-size:.58rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .14s;
+  margin-top:5px;
+}
+.action-btn:disabled{opacity:.4;cursor:not-allowed;}
+.action-btn-primary{
+  min-height:44px;
+  background:linear-gradient(135deg,#4f88ff,var(--accent));
+  color:#fff;
+  border:1px solid rgba(26,95,212,0.92);
+  box-shadow:0 12px 24px rgba(26,95,212,0.18),inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.action-btn-primary:hover:not(:disabled){
+  background:linear-gradient(135deg,#4676f2,var(--ah));
+  transform:translateY(-1px);
+  box-shadow:0 14px 28px rgba(26,95,212,0.22),inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.action-btn-primary:disabled{
+  background:linear-gradient(135deg,#4f88ff,var(--accent));
+}
+.action-btn-secondary{
+  background:linear-gradient(180deg,#f2f7fd,#e8f2fb);
+  color:var(--mid);
+  border:1.5px solid rgba(189,211,233,0.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
+}
+.action-btn-secondary:hover:not(:disabled){
+  border-color:rgba(26,95,212,0.32);
+  color:var(--accent);
+  background:linear-gradient(180deg,#f4f9fe,#ecf4fc);
+  transform:translateY(-1px);
+}
+.annotation-secondary-actions .action-btn{
+  margin-top:0;
+}
+.notice{font-family:var(--mono);font-size:.55rem;padding:5px 8px;border-radius:3px;margin-top:5px;line-height:1.5;}
+.notice.warn{background:#fff3cd;color:#856404;border:1px solid #ffc10760;}
+.notice.ok{background:#d1fae5;color:#065f46;border:1px solid #34d35960;}
+
+/* output */
+.dl-btn{width:100%;padding:10px;margin-top:7px;background:rgba(255,255,255,0.72);color:var(--accent);border:1.5px solid rgba(26,95,212,0.42);border-radius:14px;font-family:var(--mono);font-size:.63rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .14s;display:none;}
+.dl-btn:hover{background:var(--accent-soft);transform:translateY(-1px);}
+
+/* sidebar footer */
+.sb-foot{border-top:1px solid rgba(189,211,233,0.6);padding:11px 15px;font-family:var(--mono);font-size:.48rem;color:rgba(45,90,122,0.76);background:linear-gradient(180deg,rgba(235,245,253,0.97),rgba(228,241,252,0.97));line-height:1.6;flex-shrink:0;display:flex;flex-direction:column;gap:1px;}
+.sb-foot-line{white-space:nowrap;}
+
+/* STAGE */
+.stage{
+  flex:1;display:flex;flex-direction:column;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,0.28),transparent 24%),
+    linear-gradient(180deg,#c4d8ec 0%,#b5ccde 100%);
+  overflow:hidden;position:relative;border-radius:28px;box-shadow:var(--shadow);
+}
+.stb{
+  min-height:52px;background:rgba(244,250,255,0.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(189,211,233,0.9);
+  display:flex;align-items:center;padding:7px 14px;gap:12px;flex-shrink:0;
+}
+.stb-info{
+  min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  font-family:var(--mono);
+}
+.stb-title-row{display:flex;align-items:center;gap:8px;min-width:0;}
+.stb-kicker{
+  flex-shrink:0;font-size:.53rem;font-weight:700;letter-spacing:.05em;color:var(--mid);
+  background:rgba(255,255,255,0.82);padding:3px 8px;border-radius:999px;border:1px solid rgba(189,211,233,0.9);
+}
+.stb-title{
+  min-width:0;font-size:.6rem;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.stb-meta{
+  min-width:0;font-size:.54rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px;
+}
+.grid-tog{
+  font-family:var(--mono);font-size:.58rem;font-weight:600;
+  padding:3px 10px;border-radius:3px;border:1.5px solid var(--border);
+  background:var(--s2);color:var(--mid);cursor:pointer;transition:all .15s;
+  letter-spacing:.04em;
+}
+.grid-tog.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+.canvas-area{flex:1;display:flex;align-items:flex-start;justify-content:flex-start;padding:24px;overflow:auto;position:relative;}
+.canvas-area.drag-over::after{
+  content:attr(data-drop-label);
+  position:absolute;inset:20px;display:flex;align-items:center;justify-content:center;
+  border:2px dashed rgba(26,95,212,0.7);background:rgba(255,255,255,0.55);color:var(--accent);
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;border-radius:10px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.65);
+}
+/* Workspace zoom, at the right end of the bar above the preview (.stb).
+   It used to float at the bottom right of the workspace, but when the figure reached that corner it covered
+   the right end of the selected panel's tilt bar (+ / 0 degrees) */
+.stage-zoom{
+  flex-shrink:0;display:flex;align-items:center;gap:10px;
+  padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,0.82);border:1px solid rgba(189,211,233,0.9);
+}
+.stage-zoom-label{
+  font-family:var(--mono);font-size:.54rem;font-weight:700;letter-spacing:.06em;color:var(--dim);
+}
+.stage-zoom-val{
+  font-family:var(--mono);font-size:.56rem;color:var(--mid);
+  min-width:38px;text-align:right;
+}
+.stage-zoom-btn{
+  width:22px;height:22px;flex-shrink:0;
+  border:1px solid rgba(10,25,50,0.12);border-radius:999px;
+  background:rgba(255,255,255,0.92);color:var(--mid);
+  font-family:var(--mono);font-size:.72rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .12s,border-color .12s,color .12s;
+}
+.stage-zoom-btn:hover{background:#fff;border-color:rgba(10,25,50,0.2);color:var(--ink);}
+.stage-zoom-slider{
+  width:130px;-webkit-appearance:none;appearance:none;height:4px;
+  border-radius:999px;background:linear-gradient(90deg,var(--accent),#6bbfff);
+  outline:none;cursor:pointer;
+}
+.stage-zoom-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:#fff;border:1px solid rgba(10,25,50,0.12);box-shadow:0 1px 4px rgba(0,0,0,0.18);
+}
+
+#figWrap{position:relative;line-height:0;box-shadow:0 16px 48px rgba(0,0,0,0.24),0 3px 10px rgba(0,0,0,0.16);flex-shrink:0;margin:auto;border-radius:18px;overflow:hidden;}
+
+/* Panel overlays */
+.pov{position:absolute;border:2px solid transparent;overflow:hidden;transition:border-color .1s;}
+.pov.sel{border-color:rgba(255,255,255,0.85);box-shadow:0 0 0 1px rgba(0,0,0,0.6);}
+.pov:hover:not(.sel){border-color:rgba(255,255,255,0.35);}
+.pov.draggable-panel{cursor:grab;}
+.pov canvas{display:block;cursor:inherit;}
+.pov.grabbing,
+.pov.grabbing canvas{cursor:grabbing;}
+.pov.grabbing{border-color:rgba(96,184,255,0.95);box-shadow:0 0 0 2px rgba(26,95,212,0.35),0 14px 28px rgba(0,0,0,0.22);}
+/* During a reorder drag, mark the moving cells on the preview too.
+   The figure background can be any colour (black for CT/MRI), so first outline in white
+   and then add colour outside it, so it stands out on any background.
+   Colour follows the number the content came from (same as the list badge; applyMarkColor in
+   panel_reorder.js sets --drag-mark). Role is shown by line style, not colour:
+   the carried side has a solid line only, the displaced side adds a dashed line inside. */
+
+/* Grabbed panel. At the original position when grabbed, then moves to the destination */
+.pov-carried{
+  border-color:rgba(255,255,255,0.95) !important;
+  box-shadow:0 0 0 3px var(--drag-mark,#1a5fd4),0 0 24px var(--drag-mark-soft,rgba(26,95,212,0.6));
+  z-index:6;
+}
+/* Swap partner being displaced. The inner dashed line distinguishes it from the grabbed one */
+.pov-displaced{
+  border-color:rgba(255,255,255,0.85) !important;
+  box-shadow:0 0 0 3px var(--drag-mark,#e67e00),0 0 20px var(--drag-mark-soft,rgba(230,126,0,0.5));
+  z-index:5;
+}
+.pov-displaced::after{
+  content:'';position:absolute;inset:2px;pointer-events:none;
+  border:2px dashed var(--drag-mark,rgba(255,214,150,0.95));border-radius:1px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.55);
+}
+/* Card that lifts the grabbed panel and slides it to the destination cell (createDragFloat in panel_reorder.js).
+   `figWrap` is rebuilt whenever the drop target changes, so the card lives outside it (canvasArea).
+   Position and size have transitions, so just setting them again slides it */
+.pdrag-float{
+  position:absolute;z-index:30;pointer-events:none;
+  border:2px solid var(--accent);border-radius:3px;overflow:hidden;
+  opacity:.82;
+  box-shadow:0 18px 38px rgba(0,0,0,0.45),0 0 0 2px rgba(255,255,255,0.85);
+  transform:scale(1.04);
+  transition:left .2s cubic-bezier(.22,.61,.36,1),top .2s cubic-bezier(.22,.61,.36,1),
+             width .2s cubic-bezier(.22,.61,.36,1),height .2s cubic-bezier(.22,.61,.36,1);
+  animation:pdrag-lift .16s ease-out;
+}
+.pdrag-float canvas{display:block;width:100%;height:100%;}
+/* Number badge on preview cells. Same look on the lifted card (.pdrag-float-num), moving cells
+   (.pov-drag-num) and the afterglow (.pov-swapped-num).
+   The figure background is black by default, so the number colour alone sinks into it (red 2 was hard to see).
+   A black shadow outside a 2px white rim makes it stand out on both black and white.
+   Sits above labels and annotations (z-index 10 / 11) */
+.pdrag-float-num,.pov-drag-num,.pov-swapped-num{
+  position:absolute;z-index:12;
+  min-width:17px;height:17px;padding:0 5px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.52rem;font-weight:700;line-height:1;
+  color:#fff;border:2px solid #fff;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.55),0 1px 4px rgba(0,0,0,0.45);
+}
+.pdrag-float-num{left:4px;top:4px;}
+.pov-drag-num,.pov-swapped-num{left:5px;top:5px;}
+@keyframes pdrag-lift{
+  from{transform:scale(1);opacity:.5;}
+  to{transform:scale(1.04);opacity:.82;}
+}
+/* Cell under the card. Fade only its contents (keep the frame indicator) so the card looks lifted */
+.pov-lifted canvas{opacity:.26;}
+.pov-lifted .pbadge,.pov-lifted .arrow-layer{opacity:.26;}
+
+/* Afterglow after release: the two that moved glow together, each in its number colour */
+.pov-swapped{
+  border-color:rgba(255,255,255,0.95) !important;
+  animation:pov-swapped-pulse 1.6s ease-out forwards;
+  z-index:7;
+}
+/* The afterglow number keeps its black rim while glowing (cell keyframes have none, so it has its own) */
+.pov-swapped-num{animation:pov-swapped-num-pulse 1.6s ease-out forwards;}
+@keyframes pov-swapped-num-pulse{
+  0%{box-shadow:0 0 0 1px rgba(0,0,0,0.55),0 0 0 3px var(--drag-mark,#1a5fd4),0 0 16px var(--drag-mark-soft,rgba(26,95,212,0.6));}
+  55%{box-shadow:0 0 0 1px rgba(0,0,0,0.55),0 0 0 3px var(--drag-mark,#1a5fd4),0 0 16px var(--drag-mark-soft,rgba(26,95,212,0.6));}
+  100%{box-shadow:0 0 0 1px rgba(0,0,0,0.55),0 1px 4px rgba(0,0,0,0.45);}
+}
+@keyframes pov-swapped-pulse{
+  0%{box-shadow:0 0 0 3px var(--drag-mark,#1a5fd4),0 0 26px var(--drag-mark-soft,rgba(26,95,212,0.6));}
+  55%{box-shadow:0 0 0 3px var(--drag-mark,#1a5fd4),0 0 26px var(--drag-mark-soft,rgba(26,95,212,0.6));}
+  100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 rgba(255,255,255,0);}
+}
+/* With reduced motion, drop the sliding and pulsing and just set the positions */
+@media (prefers-reduced-motion:reduce){
+  .pdrag-float{transition:none;animation:none;}
+  .pov-swapped,.pov-swapped-num{animation-duration:.01ms;}
+}
+
+.pov.grabbing .pgrid{opacity:.78;}
+body.panel-grabbing{cursor:grabbing;}
+
+/* grid overlay - always shown */
+.pgrid{
+  position:absolute;inset:0;pointer-events:none;z-index:8;
+  opacity:1;
+}
+
+/* label badge */
+/* Pressing opens a palette beside it to recolour that panel only. The outline on hover shows it is pressable */
+.pbadge{position:absolute;font-family:'Helvetica Neue','Arial',sans-serif;font-weight:800;color:#fff;pointer-events:auto;cursor:pointer;line-height:1;z-index:10;border-radius:3px;}
+.pbadge:hover,.pbadge.palette-open{outline:2px solid rgba(96,165,250,0.9);outline-offset:3px;}
+.pov-lifted .pbadge{pointer-events:none;}
+/* Colour palette beside a label. Fixed size regardless of label font size (usable on small panels) */
+.pbadge-palette{position:absolute;display:flex;gap:6px;padding:5px 6px;border-radius:999px;background:rgba(20,26,36,0.92);box-shadow:0 2px 8px rgba(0,0,0,0.45);z-index:15;pointer-events:auto;}
+.pbadge-swatch{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.4);padding:0;cursor:pointer;box-sizing:border-box;}
+.pbadge-swatch:hover{border-color:#fff;}
+.pbadge-swatch.active{border-color:#60a5fa;box-shadow:0 0 0 2px rgba(96,165,250,0.45);}
+
+/* arrow annotations */
+.arrow-layer{position:absolute;inset:0;z-index:11;pointer-events:none;}
+.parrow{
+  position:absolute;pointer-events:none;cursor:grab;z-index:12;
+}
+.parrow.active{pointer-events:auto;}
+.parrow.dragging{cursor:grabbing;}
+.arrow-frame{
+  position:absolute;left:50%;top:50%;
+  transform-origin:center center;pointer-events:none;
+}
+.parrow.active .arrow-frame{outline:2px solid rgba(255,255,255,0.85);outline-offset:3px;border-radius:0;}
+.parrow.type-arrow.active .arrow-frame{outline:1.5px solid rgba(255,255,255,0.9);outline-offset:0;border-radius:0;}
+.parrow svg{display:block;overflow:visible;width:100%;height:100%;pointer-events:none;}
+.annotation-hit{pointer-events:auto;cursor:inherit;}
+.arrow-action{
+  position:absolute;left:-12px;width:20px;height:20px;
+  border:1.5px solid rgba(10,25,50,0.78);border-radius:999px;
+  background:rgba(255,255,255,0.96);color:var(--ink);
+  box-shadow:0 1px 4px rgba(0,0,0,0.22);
+  display:none;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.7rem;line-height:1;
+  cursor:pointer;z-index:14;pointer-events:auto;
+}
+.parrow.active .arrow-action{display:flex;}
+.arrow-action:hover{background:#fff;border-color:rgba(10,25,50,0.95);}
+.arrow-action.delete{top:-12px;color:var(--red);}
+.arrow-action.duplicate{bottom:-12px;color:var(--accent);}
+.arrow-handle{
+  position:absolute;width:12px;height:12px;border-radius:50%;
+  border:2px solid rgba(10,25,50,0.75);background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,0.28);display:none;z-index:13;pointer-events:auto;
+}
+.parrow.active .arrow-handle{display:block;}
+.parrow.type-arrow .arrow-handle{
+  width:10px;height:10px;border-radius:2px;
+  border:1.5px solid rgba(87,132,155,0.82);background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,0.2);
+}
+.arrow-handle.rotate{left:50%;top:-24px;transform:translateX(-50%);}
+.arrow-handle.rotate::after{
+  content:'';position:absolute;left:50%;top:10px;transform:translateX(-50%);
+  width:2px;height:12px;background:rgba(255,255,255,0.9);border-radius:999px;
+}
+.arrow-handle.width{right:-6px;top:50%;transform:translateY(-50%);}
+.arrow-handle.height{left:50%;bottom:-6px;transform:translateX(-50%);}
+.arrow-handle.scale{right:-6px;bottom:-6px;}
+.parrow.type-arrow .arrow-handle.rotate{
+  width:12px;height:12px;border-radius:999px;
+  border-color:rgba(87,132,155,0.82);
+}
+.parrow.type-arrow .arrow-handle.shape{
+  background:#ffd56a;border-color:#c49517;
+}
+
+/* zoom controls */
+/* Control bars over the selected panel: zoom vertical on the right, tilt horizontal at the bottom.
+   The containers are pointer-events:none so the canvas below can still be dragged through empty areas. */
+.pctrl{--pcbtn-size:22px;--pcctrl-gap:5px;position:absolute;display:none;align-items:center;gap:var(--pcctrl-gap);pointer-events:none;}
+.pov.sel .pctrl{display:flex;}
+.pctrl-rot{left:0;right:0;bottom:0;flex-direction:row;padding:18px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,0.72));}
+.pctrl-zoom{top:0;right:0;bottom:0;flex-direction:column;justify-content:center;padding:8px 7px 47px;background:linear-gradient(to left,rgba(0,0,0,0.72),transparent);}
+.pcbtn{width:var(--pcbtn-size);height:var(--pcbtn-size);background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:3px;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s;flex-shrink:0;pointer-events:auto;}
+.pcbtn:hover{background:rgba(255,255,255,0.3);}
+.pcbtn-zero{font-size:.55rem;letter-spacing:-.02em;}
+.pcslider{-webkit-appearance:none;appearance:none;flex:1;background:rgba(255,255,255,0.22);background-clip:content-box;border-radius:2px;outline:none;cursor:pointer;pointer-events:auto;}
+/* Tilt slider. First, margin-left:
+   make the thumb at 0 degrees sit on the panel's centre guide line.
+   With equal widths on both sides of the slider, the middle of the thumb travel = middle of bar = of panel.
+   Left has only -, right has + and 0, so add the difference (one button + one gap) as left margin.
+   It is a fixed value independent of panel width, so it stays centred for any count or layout. */
+/* Next, height / padding:
+   the visible line stays 3px while the clickable band grows to the size of the +/- buttons.
+   With a thin target, a press a few px off fell through to the canvas and dragged the panel image.
+   Transparent padding widens the box and the line is painted on content-box only. The thumb moves
+   relative to content-box, so it stays on the line.
+   The bar height equals the buttons, so the layout is unchanged. */
+.pcslider-rot{height:var(--pcbtn-size);padding:calc((var(--pcbtn-size) - 3px) / 2) 0;min-width:0;margin-left:calc(var(--pcbtn-size) + var(--pcctrl-gap));}
+/* The zoom slider is vertical. Older Chrome (before 119) cannot do a vertical range via writing-mode:
+   the thumb does not move and jumps to an end value on press (seen on older Chrome builds).
+   So a horizontal range is rotated 90 degrees. The box (.pcslider-zoom-box) takes the vertical space in the
+   column and the range rotates about its centre. JS sets the pre-rotation width to the box height
+   (createZoomControls in renderer.js). rotate(-90deg) puts the right end (max) on top, so no direction needed.
+   Hit area handling is as for tilt (widening top/bottom before rotation = left/right after). */
+.pcslider-zoom-box{position:relative;flex:0 1 auto;width:var(--pcbtn-size);height:48%;max-height:240px;min-height:56px;}
+.pcslider-zoom{position:absolute;left:50%;top:50%;flex:none;width:0;height:var(--pcbtn-size);padding:calc((var(--pcbtn-size) - 3px) / 2) 0;transform:translate(-50%,-50%) rotate(-90deg);}
+/* Thumb. A plain white circle told neither which slider it was nor the current value,
+   so the value itself is drawn inside: line direction for tilt, size of the mark for zoom.
+   Both use the same circle outline, and the tilt one does not rotate its outline (only the inner line),
+   so size and aspect ratio do not change with the angle. */
+.pcslider::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0007;}
+/* Tilt: the inner line leans at the actual angle. Horizontal at 0 = parallel to the panel's centre guide.
+   JS puts the angle in --pcthumb-angle (syncRotationThumb in src/ui/renderer.js). */
+.pcslider-rot::-webkit-slider-thumb{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M3.5 8.5h10' stroke='%231d2b3a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:17px 17px;
+  transform:rotate(var(--pcthumb-angle,0deg));
+}
+/* Zoom: the downward triangle inside grows with the zoom factor. JS puts the side of its bounding square
+   into --pcthumb-mark (syncZoomThumb in src/ui/renderer.js).
+   The triangle is an SVG scaled by background-size only, so its shape is the same at any size.
+   The whole range is rotated -90deg, so the thumb is rotated back +90deg to orient triangle and shadow. */
+.pcslider-zoom::-webkit-slider-thumb{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.4 3.2h13.2L8 14.2Z' fill='%231d2b3a'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;
+  background-size:var(--pcthumb-mark,7px) var(--pcthumb-mark,7px);
+  transform:rotate(90deg);
+}
+.pclbl{font-family:var(--mono);font-size:.5rem;color:rgba(255,255,255,0.65);white-space:nowrap;min-width:30px;text-align:right;}
+.pclbl-zoom{min-width:0;text-align:center;}
+/* The angle floats at the top of the bar (in the gradient padding). Taking it out of the row lets the
+   slider stay left-right symmetric even in layouts with narrow panels. */
+.pclbl-rot{position:absolute;left:0;right:0;bottom:31px;width:auto;min-width:0;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,0.85);}
+
+/* empty */
+.empty-st{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:20;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mid);
+  min-width:292px;
+  max-width:min(76%, 360px);
+  padding:34px 40px;border:1px dashed rgba(45,90,122,0.22);border-radius:22px;
+  background:rgba(244,250,255,0.65);backdrop-filter:blur(7px);
+}
+.empty-icon{font-size:2.5rem;opacity:.18;}
+.empty-txt{font-family:var(--mono);font-size:.58rem;opacity:.68;text-align:center;line-height:1.85;}
+.empty-add{
+  pointer-events:auto;
+  margin-top:4px;padding:11px 22px;border-radius:14px;
+  font-family:var(--mono);font-size:.6rem;font-weight:700;letter-spacing:.04em;cursor:pointer;
+  background:linear-gradient(135deg,#4f88ff,var(--accent));color:#fff;
+  border:1px solid rgba(26,95,212,0.92);
+  box-shadow:0 12px 24px rgba(26,95,212,0.18),inset 0 1px 0 rgba(255,255,255,0.18);
+  transition:all .14s;
+}
+.empty-add:hover{background:linear-gradient(135deg,#4676f2,var(--ah));transform:translateY(-1px);}
+
+input[type=file]{display:none;}
